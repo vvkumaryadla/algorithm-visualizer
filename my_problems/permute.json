@@ -1,0 +1,8 @@
+{
+  "key": "permute",
+  "lang": "java",
+  "name": "permute",
+  "savedAt": 1796068168059,
+  "inputs": ["new Solution().permute(new int[]{1,2,3})"],
+  "code": "class Solution {\n    List<List<Integer>> result;\n    public List<List<Integer>> permute(int[] nums) {\n        this.result = new ArrayList<>();\n        backtrack(new ArrayList<>(), nums);\n        return result;\n    }\n\n    private void backtrack(List<Integer> path, int[] nums){\n        if(path.size() == nums.length){\n            result.add(new ArrayList<>(path));\n            return;\n        }\n\n        for(int i= 0; i<nums.length; i++){\n            if(path.contains(nums[i])){\n                continue;\n            }\n            path.add(nums[i]);\n            backtrack(path, nums);\n            path.remove(path.size()-1);\n        }\n    }\n}"
+}

@@ -1,0 +1,8 @@
+{
+  "key": "subsets",
+  "lang": "java",
+  "name": "subsets",
+  "savedAt": 1794007166089,
+  "inputs": ["new Solution().subsets(new int[]{1,2,3})"],
+  "code": "import java.util.ArrayList;\nimport java.util.List;\n\nclass Solution {\n    public List<List<Integer>> subsets(int[] nums) {\n        List<List<Integer>> result = new ArrayList<>();\n        // Start the recursive backtracking exploration from array index 0\n        backtrack(result, new ArrayList<>(), nums, 0);\n        return result;\n    }\n\n    private void backtrack(List<List<Integer>> result, List<Integer> currentPath, int[] nums, int index) {\n        // 1. Snapshot: Instantly add a copy of the current path configuration to our results.\n        // This naturally catches the empty subset [] on the very first call.\n        result.add(new ArrayList<>(currentPath));\n\n        // 2. Loop: Iterate through all available choices starting from the current index position\n        for (int i = index; i < nums.length; i++) {\n            currentPath.add(nums[i]);                     // Step A: Choose the element\n            backtrack(result, currentPath, nums, i + 1);  // Step B: Explore (Move to next available element index)\n            currentPath.remove(currentPath.size() - 1);   // Step C: Un-choose (Backtrack / Pop the element off)\n        }\n    }\n}\n"
+}

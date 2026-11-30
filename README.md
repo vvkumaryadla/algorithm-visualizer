@@ -4,8 +4,8 @@ Paste a solution, press **Animate**, and watch it run step by step in the browse
 memo / DP tables, queues, trees, linked lists and graphs, plus a debugger-style view with the current line,
 variables and loop iterations.
 
-It is meant for **learning**: recursion, top-down DP (memoization), bottom-up DP, backtracking, BFS / DFS,
-and tree / linked-list problems (LeetCode style).
+  It is meant for **learning**: recursion, top-down DP (memoization), bottom-up DP, backtracking, BFS / DFS,
+  and tree / linked-list problems (LeetCode style).
 
 ---
 
