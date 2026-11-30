@@ -1207,6 +1207,10 @@ public class VizServer {
                     if (type.equals("ret")) o.put("kind", n.kind);
                     je.add(o);
                 } else {
+                    if (type.equals("line") && e.get("fid") instanceof Long fl && fl >= 0 && fl < nodes.size()) {
+                        Node fn = nodes.get((int) (long) fl);        // frame id as the page numbers it (-1 when the call is not drawn)
+                        e.put("cf", fn.keep ? fn.newId : -1);
+                    }
                     if (type.equals("graph") && Boolean.TRUE.equals(e.get("ptrOnly"))) e.put("silent", !kept.isEmpty());
                     je.add(e);
                 }

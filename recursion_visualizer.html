@@ -84,6 +84,7 @@
   .frame.new{animation:pushIn .35s ease-out}
   .frame b{font:700 13px ui-monospace,Menlo,monospace}
   .frame .tp{float:right;font-size:11px;color:var(--active);font-weight:700}
+  .frame .lp{font:600 11px ui-monospace,Menlo,monospace;color:var(--hit);background:color-mix(in srgb,var(--hit) 12%,var(--card));border-radius:5px;padding:1px 6px;margin-left:4px}
   .frame .kid{font:12px ui-monospace,Menlo,monospace;color:var(--mute);padding-left:8px}
   .frame .kid em{font-style:normal;color:var(--done);font-weight:700} .frame .kid u{text-decoration:none;color:var(--wait)}
   .frame.ghost{border:2px dashed var(--done);background:color-mix(in srgb,var(--done) 10%,var(--card));animation:popOut .8s ease-in forwards}
@@ -907,6 +908,21 @@ function render(){
     if(n.y<b.scrollTop+20 || n.y>b.scrollTop+b.clientHeight-60) b.scrollTo({top:Math.max(0,n.y-b.clientHeight/2),behavior:'smooth'});
   }
 
+  // loop counters (for / for-each index) of a frame, taken from its latest executed line
+  const loopInfo = id => {
+    const a=R.frameLines && R.frameLines[id]; if(!a) return '';
+    let lo=0, hi=a.length-1, k=-1;
+    while(lo<=hi){ const m=(lo+hi)>>1; if(a[m]<=upto){ k=m; lo=m+1; } else hi=m-1; }
+    if(k<0) return '';
+    const le=R.events[a[k]], out=[];
+    (le.loops||[]).forEach(([h])=>{
+      const mt=/^\s*(?:[\w$]+\s*:\s*)?for\s*\(\s*(?:final\s+)?(?:[\w$.<>\[\],?& ]+?\s+)?([\w$]+)\s*(?:=|:)/.exec(R.srcLines[h-1]||'');
+      if(!mt) return;
+      const v=le.vars.find(x=>x[0]===mt[1]); if(v) out.push(mt[1]+'='+v[2]);
+    });
+    return out.join(', ');
+  };
+
   // stack
   const box=$('stack'); box.innerHTML='';
   if(!stack.length && !(ev&&ev.type==='ret')) box.innerHTML='<div class="empty">(empty)</div>';
@@ -918,7 +934,8 @@ function render(){
     if(kids.length>6) kh += `<div class="kid">+${kids.length-6} more</div>`;
     const f=document.createElement('div');
     f.className='frame'+(top?' top':'')+(top&&ev&&ev.type==='call'?' new':'');
-    f.innerHTML=`<b>${esc(n.label)}</b>${top?'<span class="tp">◀ running</span>':''}${kh}`;
+    const lpi=loopInfo(id);
+    f.innerHTML=`<b>${esc(n.label)}</b>${lpi?` <span class="lp">↻ ${esc(lpi)}</span>`:''}${top?'<span class="tp">◀ running</span>':''}${kh}`;
     box.appendChild(f);
   });
   if(ev && ev.type==='ret'){
@@ -1066,6 +1083,7 @@ function setupDebug(){
   R.src = $('code').value; R.srcLines = R.src.split('\n');
   R.lastLine = []; R.linePos = {}; R.lineIdx = [];
   let cur=-1; R.events.forEach((e,i)=>{ if(e.type==='line'){ R.linePos[i]=R.lineIdx.length; R.lineIdx.push(i); cur=i; } R.lastLine[i]=cur; });
+  R.frameLines = {}; R.events.forEach((e,i)=>{ if(e.type==='line' && e.cf!==undefined && e.cf>=0) (R.frameLines[e.cf]||(R.frameLines[e.cf]=[])).push(i); });
   R.nextLine = []; let nx=-1; for(let i=R.events.length-1;i>=0;i--){ if(R.events[i].type==='line') nx=i; R.nextLine[i]=nx; }
   R.codeEls = null;
 }
