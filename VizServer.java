@@ -556,6 +556,9 @@ public class VizServer {
                         Object s = snapOf(v, t, 0);
                         String tx = v instanceof CharValue ? "'" + s + "'" : text(s);
                         n.parts.add(new Object[]{shorten(tx, 12), null});
+                    } else {                                   // any other object (List, Map, Set, Deque, custom class...): show its contents at call time
+                        Object s = snapOf(v, t, 0);
+                        n.parts.add(new Object[]{shorten(text(s), 24), null});
                     }
                 }
             } catch (Exception ex) { /* no -g info etc. */ }
